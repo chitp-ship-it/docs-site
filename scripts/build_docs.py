@@ -283,17 +283,21 @@ def to_yaml(items: list, indent: int = 2) -> str:
 
 
 def css_config() -> str:
-    """Chép mỗi file .css thành tên có mã nội dung (extra.3f9a1c2b.css): CSS đổi thì tên đổi,
-    trình duyệt và GitHub Pages không dùng lại bản cũ đã lưu."""
-    entries = []
-    for css in sorted((DOCS / "assets").glob("*.css")):
-        if re.search(r"\.[0-9a-f]{8}\.css$", css.name):
-            continue
-        digest = hashlib.sha1(css.read_bytes()).hexdigest()[:8]
-        hashed = css.with_name(f"{css.stem}.{digest}.css")
-        shutil.copy2(css, hashed)
-        entries.append(f"  - assets/{hashed.name}")
-    return ("extra_css:\n" + "\n".join(entries) + "\n") if entries else ""
+    """Chép mỗi file .css/.js trong static/ thành tên có mã nội dung (extra.3f9a1c2b.css): file đổi thì
+    tên đổi, trình duyệt và GitHub Pages không dùng lại bản cũ đã lưu."""
+    out = ""
+    for ext, key in ((".css", "extra_css"), (".js", "extra_javascript")):
+        entries = []
+        for f in sorted((DOCS / "assets").glob(f"*{ext}")):
+            if re.search(rf"\.[0-9a-f]{{8}}\{ext}$", f.name):
+                continue
+            digest = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
+            hashed = f.with_name(f"{f.stem}.{digest}{ext}")
+            shutil.copy2(f, hashed)
+            entries.append(f"  - assets/{hashed.name}")
+        if entries:
+            out += f"{key}:\n" + "\n".join(entries) + "\n"
+    return out
 
 
 def write_nav_config() -> None:

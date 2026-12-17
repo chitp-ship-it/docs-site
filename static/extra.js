@@ -43,48 +43,84 @@
   apply();
 })();
 
-/* Tô vàng từ khoá: khi mở trang từ kết quả tìm kiếm (?h=...), Material tô mọi chỗ có từ khoá.
-   Bỏ tô khi: bấm nút "✕ Bỏ tô", hoặc xoá trống ô tìm kiếm. */
+/* Tô vàng theo ô tìm kiếm: ô còn chữ thì tô chữ đó trong bài, xoá hết chữ thì bỏ tô.
+   Mở trang từ kết quả tìm kiếm (?h=...): điền sẵn từ khoá vào ô để người đọc thấy vì sao đang tô. */
 (function () {
-  function marks() { return document.querySelectorAll("mark[data-md-highlight]"); }
+  var article = document.querySelector(".md-content__inner");
+  var input = document.querySelector(".md-search__input");
+  if (!article || !input) return;
 
-  function clearHighlight() {
-    marks().forEach(function (m) {
+  function clearMarks() {
+    article.querySelectorAll("mark[data-md-highlight]").forEach(function (m) {
       var parent = m.parentNode;
       while (m.firstChild) parent.insertBefore(m.firstChild, m);
       parent.removeChild(m);
       parent.normalize();
     });
+  }
+
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  function highlight(query) {
+    // tô nguyên cụm đã gõ ("tài khoản" không tô chữ "tài" trong "tài liệu")
+    var words = query.trim().split(/\s+/).filter(Boolean).map(escapeRe);
+    if (!words.length) return 0;
+    var re = new RegExp(words.join("\\s+"), "gi");
+    var walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if (n.parentNode.closest("script, style, mark, .headerlink, .panel-hide")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var count = 0;
+    nodes.forEach(function (node) {
+      var text = node.nodeValue;
+      re.lastIndex = 0;
+      if (!re.test(text)) return;
+      re.lastIndex = 0;
+      var frag = document.createDocumentFragment(), last = 0, m;
+      while ((m = re.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var mark = document.createElement("mark");
+        mark.setAttribute("data-md-highlight", "");
+        mark.textContent = m[0];
+        frag.appendChild(mark);
+        last = m.index + m[0].length;
+        count++;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    return count;
+  }
+
+  function setUrlTerm(q) {
     var url = new URL(location.href);
-    if (url.searchParams.has("h")) {
-      url.searchParams.delete("h");
-      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
-    }
-    var chip = document.querySelector(".highlight-clear");
-    if (chip) chip.remove();
+    if (q) url.searchParams.set("h", q); else url.searchParams.delete("h");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }
 
-  function addChip() {
-    if (!marks().length || document.querySelector(".highlight-clear")) return;
-    var term = new URL(location.href).searchParams.get("h") || "";
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "highlight-clear";
-    b.title = "Bỏ tô vàng từ khoá tìm kiếm";
-    b.innerHTML = 'Đang tô: <mark></mark> <span aria-hidden="true">✕</span> Bỏ tô';
-    b.querySelector("mark").textContent = term;
-    b.addEventListener("click", clearHighlight);
-    document.body.appendChild(b);
+  function sync() {
+    var q = input.value.trim();
+    clearMarks();
+    if (q) highlight(q);
+    setUrlTerm(q);
   }
 
-  var input = document.querySelector(".md-search__input");
-  if (input) {
-    input.addEventListener("input", function () { if (!input.value.trim()) clearHighlight(); });
-  }
-  var reset = document.querySelector('.md-search__form button[type="reset"]');
-  if (reset) reset.addEventListener("click", clearHighlight);
+  var timer;
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(sync, 150); });
+  var form = input.form;
+  if (form) form.addEventListener("reset", function () { setTimeout(sync, 0); });
 
-  // Material tô sau khi trang tải xong: đợi một nhịp rồi mới thêm nút
-  if (document.readyState === "complete") setTimeout(addChip, 300);
-  else window.addEventListener("load", function () { setTimeout(addChip, 300); });
+  // Mở từ kết quả tìm kiếm: điền từ khoá vào ô rồi tô lại theo cách trên (sau khi Material tô xong)
+  function init() {
+    var h = new URL(location.href).searchParams.get("h");
+    if (h && !input.value) input.value = h;
+    sync();
+  }
+  if (document.readyState === "complete") setTimeout(init, 300);
+  else window.addEventListener("load", function () { setTimeout(init, 300); });
 })();

@@ -81,12 +81,15 @@
   .panel-hide[data-panel="toc"] { display: inline-block; }
   .hide-toc .md-sidebar--secondary { display: none; }
   .hide-toc .panel-show--toc { display: block; }
-  /* ẩn cột nào thì nội dung giãn ra toàn khung */
-  .hide-nav .md-main__inner.md-grid,
-  .hide-toc .md-main__inner.md-grid { max-width: none; }
-  /* chừa lề cho thẻ "Danh mục »" / "« Mục lục" dính ở mép màn hình */
-  .hide-nav .md-main .md-content > .md-content__inner { margin-left: 6rem !important; }
-  .hide-toc .md-main .md-content > .md-content__inner { margin-right: 6rem !important; }
+  /* ẩn cột: nội dung căn giữa, rộng vừa đọc (như trang báo); chừa chỗ cho thẻ ở mép màn hình */
+  .hide-nav .md-content { padding-left: 5.5rem; }
+  .hide-toc .md-content { padding-right: 5.5rem; }
+  .hide-nav .md-main .md-content > .md-content__inner,
+  .hide-toc .md-main .md-content > .md-content__inner {
+    max-width: 46rem;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
 }
 
 /* Tiêu đề đậm hơn (mặc định quá mảnh) */

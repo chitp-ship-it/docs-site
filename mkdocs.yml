@@ -1,7 +1,7 @@
 site_name: Xuất nhập khẩu
 site_description: Kho tài liệu, viết bằng Markdown/Word và publish thành website
 site_url: https://chitp-ship-it.github.io/docs-site/
-repo_url: https://github.com/chitp-ship-it/docs-site
+# Không đặt repo_url: khách không được thấy link tới repo GitHub
 
 # Thư mục docs/ do scripts/build_docs.py sinh ra từ source/ — đừng sửa tay trong docs/
 docs_dir: docs

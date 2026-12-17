@@ -1,7 +1,7 @@
 site_name: Tài liệu
 site_description: Kho tài liệu, viết bằng Markdown/Word và publish thành website
-# Điền sau khi tạo repo GitHub, ví dụ: https://<github-user>.github.io/docs-site/
-# site_url: ""
+site_url: https://chitp-ship-it.github.io/docs-site/
+repo_url: https://github.com/chitp-ship-it/docs-site
 
 # Thư mục docs/ do scripts/build_docs.py sinh ra từ source/ — đừng sửa tay trong docs/
 docs_dir: docs

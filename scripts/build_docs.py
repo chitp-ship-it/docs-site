@@ -14,6 +14,7 @@ Cách dùng:
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
@@ -158,7 +159,7 @@ def convert_html(src: Path, dst_md: Path) -> None:
 VN_TZ = timezone(timedelta(hours=7))
 WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"]
 AUTHOR = "SAFACO Logistics"  # tên hiện trước giờ cập nhật, kiểu tên tác giả trên báo
-CLOCK_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" '
+CLOCK_SVG = ('<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" '
              'stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" '
              'stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>')
 
@@ -281,6 +282,20 @@ def to_yaml(items: list, indent: int = 2) -> str:
     return "\n".join(out)
 
 
+def css_config() -> str:
+    """Chép mỗi file .css thành tên có mã nội dung (extra.3f9a1c2b.css): CSS đổi thì tên đổi,
+    trình duyệt và GitHub Pages không dùng lại bản cũ đã lưu."""
+    entries = []
+    for css in sorted((DOCS / "assets").glob("*.css")):
+        if re.search(r"\.[0-9a-f]{8}\.css$", css.name):
+            continue
+        digest = hashlib.sha1(css.read_bytes()).hexdigest()[:8]
+        hashed = css.with_name(f"{css.stem}.{digest}.css")
+        shutil.copy2(css, hashed)
+        entries.append(f"  - assets/{hashed.name}")
+    return ("extra_css:\n" + "\n".join(entries) + "\n") if entries else ""
+
+
 def write_nav_config() -> None:
     nav = []
     if (DOCS / "index.md").exists():
@@ -288,7 +303,7 @@ def write_nav_config() -> None:
     nav += nav_for(DOCS)
     GEN_CONFIG.write_text(
         "# Sinh tự động bởi scripts/build_docs.py — sửa mkdocs.yml, không sửa file này\n"
-        "INHERIT: mkdocs.yml\nnav:\n" + to_yaml(nav) + "\n",
+        "INHERIT: mkdocs.yml\n" + css_config() + "nav:\n" + to_yaml(nav) + "\n",
         encoding="utf-8",
     )
 

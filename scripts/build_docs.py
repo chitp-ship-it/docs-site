@@ -157,6 +157,10 @@ def convert_html(src: Path, dst_md: Path) -> None:
 
 VN_TZ = timezone(timedelta(hours=7))
 WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"]
+AUTHOR = "SAFACO Logistics"  # tên hiện trước giờ cập nhật, kiểu tên tác giả trên báo
+CLOCK_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" '
+             'stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" '
+             'stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>')
 
 
 def last_updated(src: Path) -> datetime:
@@ -178,8 +182,9 @@ def last_updated(src: Path) -> datetime:
 
 def add_updated_line(md_file: Path, src: Path) -> None:
     d = last_updated(src)
-    line = (f'<p class="page-updated">{WEEKDAYS[d.weekday()]}, '
-            f'{d:%d/%m/%Y}, {d:%H:%M} (GMT+7)</p>')
+    line = (f'<p class="page-updated"><span class="page-updated__author">{AUTHOR},</span>'
+            f'<time datetime="{d.isoformat()}" title="{WEEKDAYS[d.weekday()]}, {d:%d/%m/%Y}, {d:%H:%M} (GMT+7)">'
+            f'{CLOCK_SVG}{d:%H:%M} {d:%d/%m/%Y}</time></p>')
     text = md_file.read_text(encoding="utf-8")
     m = re.search(r"^# .+$", text, flags=re.M)
     if m:

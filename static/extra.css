@@ -19,6 +19,30 @@
 }
 .md-header { border-bottom: 3px solid var(--md-accent-fg-color); }
 
+/* Ô tìm kiếm: nổi trên nền navy */
+@media screen and (min-width: 60em) {
+  .md-search__form {
+    background-color: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    transition: background-color .15s, border-color .15s;
+  }
+  .md-search__form:hover {
+    background-color: rgba(255, 255, 255, .22);
+    border-color: rgba(255, 255, 255, .6);
+  }
+  .md-search__input::placeholder { color: rgba(255, 255, 255, .85); }
+  .md-search__icon[for="__search"] { color: rgba(255, 255, 255, .9); }
+  /* khi đang gõ: ô trắng, chữ tối, viền cam */
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__form {
+    background-color: var(--md-default-bg-color);
+    border-color: var(--md-accent-fg-color);
+    border-radius: .6rem .6rem 0 0;
+  }
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__input::placeholder { color: var(--md-default-fg-color--light); }
+  [data-md-toggle="search"]:checked ~ .md-header .md-search__icon[for="__search"] { color: var(--md-default-fg-color--light); }
+}
+
 /* Tiêu đề đậm hơn (mặc định quá mảnh) */
 .md-typeset h1 { font-weight: 700; color: var(--md-default-fg-color); letter-spacing: -.01em; }
 .md-typeset h2 { font-weight: 700; }
@@ -48,34 +72,12 @@
 }
 .md-typeset .grid.cards .lg { color: var(--md-accent-fg-color); }
 
-/* Khối thông tin tài liệu dưới tiêu đề */
-.md-typeset .doc-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  margin: -.4rem 0 1.6rem;
-  border: 1px solid var(--md-default-fg-color--lightest);
-  border-radius: 10px;
-  background: var(--md-code-bg-color);
-  overflow: hidden;
-}
-.md-typeset .doc-meta > div {
-  padding: .65rem .9rem;
-  font-size: .72rem;
-  font-weight: 600;
-  line-height: 1.35;
-  border-right: 1px solid var(--md-default-fg-color--lightest);
-}
-.md-typeset .doc-meta > div:last-child { border-right: 0; }
-.md-typeset .doc-meta span {
-  display: block;
-  margin-bottom: .15rem;
-  font-size: .6rem;
-  font-weight: 500;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+/* Dòng ngày giờ cập nhật dưới tiêu đề, kiểu trang báo */
+.md-typeset .page-updated {
+  margin: -.6rem 0 1.4rem;
+  font-size: .68rem;
   color: var(--md-default-fg-color--light);
 }
-
 /* Trang nhúng HTML report */
 .report-actions { margin: 0 0 .8rem; }
 .report-frame {

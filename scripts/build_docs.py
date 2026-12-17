@@ -23,6 +23,7 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -152,6 +153,42 @@ def convert_html(src: Path, dst_md: Path) -> None:
     dst_md.write_text(page, encoding="utf-8")
 
 
+# ---------- dòng "cập nhật" kiểu báo dưới tiêu đề ----------
+
+VN_TZ = timezone(timedelta(hours=7))
+WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"]
+
+
+def last_updated(src: Path) -> datetime:
+    """Lần commit gần nhất chạm vào file; file chưa commit hoặc đang sửa thì lấy giờ sửa file."""
+    ts = None
+    try:
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", str(src)], cwd=ROOT,
+                               capture_output=True, text=True, timeout=10).stdout.strip()
+        if not dirty:
+            out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", str(src)], cwd=ROOT,
+                                 capture_output=True, text=True, timeout=10).stdout.strip()
+            ts = int(out) if out else None
+    except (OSError, subprocess.SubprocessError, ValueError):
+        pass
+    if ts is None:
+        ts = src.stat().st_mtime
+    return datetime.fromtimestamp(ts, VN_TZ)
+
+
+def add_updated_line(md_file: Path, src: Path) -> None:
+    d = last_updated(src)
+    line = (f'<p class="page-updated">{WEEKDAYS[d.weekday()]}, '
+            f'{d:%d/%m/%Y}, {d:%H:%M} (GMT+7)</p>')
+    text = md_file.read_text(encoding="utf-8")
+    m = re.search(r"^# .+$", text, flags=re.M)
+    if m:
+        text = text[:m.end()] + "\n\n" + line + "\n" + text[m.end():]
+    else:
+        text = line + "\n\n" + text
+    md_file.write_text(text, encoding="utf-8")
+
+
 # ---------- build ----------
 
 def build() -> int:
@@ -178,6 +215,8 @@ def build() -> int:
                 shutil.copy2(src, dst)
             if ext in (".md", ".docx", ".html", ".htm"):
                 count += 1
+                if src.stem != "index":
+                    add_updated_line(dst.with_suffix(".md"), src)
         except Exception as exc:  # một file lỗi không làm hỏng cả web
             log(f"  LỖI {rel}: {exc}")
 

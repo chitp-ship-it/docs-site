@@ -1,12 +1,5 @@
 # Hướng dẫn tạo tài khoản cho nhân viên mới
 
-<div class="doc-meta">
-  <div><span>Đơn vị</span>SAFACO Logistics</div>
-  <div><span>Dành cho</span>Bộ phận Hỗ trợ kỹ thuật</div>
-  <div><span>Phiên bản</span>1.0</div>
-  <div><span>Cập nhật</span>12/10/2026</div>
-</div>
-
 ## 1. Giới thiệu chung
 
 Tài liệu này dành cho bộ phận Hỗ trợ kỹ thuật, hướng dẫn cách tạo tài khoản cho một nhân viên mới trên hệ thống SAFACO Logistics, kèm hình ảnh minh họa thực tế trên giao diện.

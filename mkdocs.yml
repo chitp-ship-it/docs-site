@@ -1,7 +1,8 @@
 site_name: Xuất nhập khẩu
-site_description: Kho tài liệu, viết bằng Markdown/Word và publish thành website
+site_description: Tài liệu hướng dẫn sử dụng hệ thống SAFACO Logistics
 site_url: https://chitp-ship-it.github.io/docs-site/
 # Không đặt repo_url: khách không được thấy link tới repo GitHub
+copyright: "© SAFACO Logistics"
 
 # Thư mục docs/ do scripts/build_docs.py sinh ra từ source/ — đừng sửa tay trong docs/
 docs_dir: docs
@@ -19,31 +20,39 @@ theme:
     - content.code.copy
     - toc.follow
   palette:
+    # màu thật đặt trong static/extra.css (navy + cam theo logo Safaco)
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Chuyển sang nền tối
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Chuyển sang nền sáng
   font:
-    text: Inter
+    text: Be Vietnam Pro
     code: JetBrains Mono
   icon:
     logo: material/book-open-page-variant
+
+extra:
+  generator: false   # bỏ dòng "Made with Material for MkDocs"
 
 plugins:
   - search:
       lang: en
       # tách từ theo khoảng trắng và dấu câu, đủ cho tiếng Việt
       separator: '[\s\-\.,;:!?\(\)\[\]"/]+'
+  - glightbox:          # bấm ảnh để phóng to
+      zoomable: true
+      draggable: false
+      skip_classes: [no-zoom]
 
 markdown_extensions:
   - toc:
@@ -57,6 +66,9 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.highlight
   - pymdownx.inlinehilite
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.tasklist:
       custom_checkbox: true
 

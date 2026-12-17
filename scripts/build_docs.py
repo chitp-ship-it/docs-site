@@ -240,7 +240,7 @@ def to_yaml(items: list, indent: int = 2) -> str:
 def write_nav_config() -> None:
     nav = []
     if (DOCS / "index.md").exists():
-        nav.append({page_title(DOCS / "index.md"): "index.md"})
+        nav.append({"Trang chủ": "index.md"})
     nav += nav_for(DOCS)
     GEN_CONFIG.write_text(
         "# Sinh tự động bởi scripts/build_docs.py — sửa mkdocs.yml, không sửa file này\n"

@@ -1,0 +1,64 @@
+site_name: Tài liệu
+site_description: Kho tài liệu, viết bằng Markdown/Word và publish thành website
+# Điền sau khi tạo repo GitHub, ví dụ: https://<github-user>.github.io/docs-site/
+# site_url: ""
+
+# Thư mục docs/ do scripts/build_docs.py sinh ra từ source/ — đừng sửa tay trong docs/
+docs_dir: docs
+
+theme:
+  name: material
+  language: vi
+  features:
+    - navigation.indexes      # file index.md trong thư mục = trang của nhóm đó
+    - navigation.top          # nút lên đầu trang
+    - navigation.footer       # nút trang trước / trang sau
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Chuyển sang nền tối
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Chuyển sang nền sáng
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    logo: material/book-open-page-variant
+
+plugins:
+  - search:
+      lang: en
+      # tách từ theo khoảng trắng và dấu câu, đủ cho tiếng Việt
+      separator: '[\s\-\.,;:!?\(\)\[\]"/]+'
+
+markdown_extensions:
+  - toc:
+      permalink: true
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+extra_css:
+  - assets/extra.css

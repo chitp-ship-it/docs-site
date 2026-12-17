@@ -1,0 +1,6 @@
+.venv/
+docs/
+site/
+.mkdocs.gen.yml
+__pycache__/
+~$*

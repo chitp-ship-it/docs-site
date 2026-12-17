@@ -1,0 +1,15 @@
+/* Trang nhúng HTML report */
+.report-actions { margin: 0 0 .8rem; }
+.report-frame {
+  width: 100%;
+  min-height: 80vh;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 6px;
+  background: #fff;
+}
+
+/* Báo cáo thường rộng: cho vùng nội dung rộng hơn mặc định */
+.md-grid { max-width: 1440px; }
+
+/* Bảng đổi từ Word: cuộn ngang khi quá rộng */
+.md-typeset table:not([class]) { font-size: .72rem; }

@@ -1,7 +1,5 @@
-# Trang chủ
+# Xuất nhập khẩu
 
-Chào mừng đến kho tài liệu.
+Tài liệu hướng dẫn sử dụng hệ thống SAFACO Logistics.
 
-Mọi trang ở đây được sinh tự động từ thư mục `source/`: thả file **.md**, **.docx** hoặc **.html** vào là có trang mới.
-
-- [Cách thêm tài liệu](01-huong-dan/them-tai-lieu.md)
+- [Hướng dẫn tạo tài khoản cho nhân viên mới](01-huong-dan-tao-tai-khoan.md)

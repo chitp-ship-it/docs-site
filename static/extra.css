@@ -92,6 +92,27 @@
   }
 }
 
+/* Nút bỏ tô vàng từ khoá tìm kiếm (static/extra.js) */
+.highlight-clear {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: .45rem .9rem;
+  font: inherit;
+  font-size: .64rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--md-primary-fg-color);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(18, 34, 74, .3);
+  cursor: pointer;
+}
+.highlight-clear:hover { background: var(--md-accent-fg-color); }
+.highlight-clear mark { padding: 0 .25rem; border-radius: 3px; }
+
 /* Tiêu đề đậm hơn (mặc định quá mảnh) */
 .md-typeset h1 { font-weight: 700; color: var(--md-default-fg-color); letter-spacing: -.01em; }
 .md-typeset h2 { font-weight: 700; }

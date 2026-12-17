@@ -42,3 +42,49 @@
 
   apply();
 })();
+
+/* Tô vàng từ khoá: khi mở trang từ kết quả tìm kiếm (?h=...), Material tô mọi chỗ có từ khoá.
+   Bỏ tô khi: bấm nút "✕ Bỏ tô", hoặc xoá trống ô tìm kiếm. */
+(function () {
+  function marks() { return document.querySelectorAll("mark[data-md-highlight]"); }
+
+  function clearHighlight() {
+    marks().forEach(function (m) {
+      var parent = m.parentNode;
+      while (m.firstChild) parent.insertBefore(m.firstChild, m);
+      parent.removeChild(m);
+      parent.normalize();
+    });
+    var url = new URL(location.href);
+    if (url.searchParams.has("h")) {
+      url.searchParams.delete("h");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+    var chip = document.querySelector(".highlight-clear");
+    if (chip) chip.remove();
+  }
+
+  function addChip() {
+    if (!marks().length || document.querySelector(".highlight-clear")) return;
+    var term = new URL(location.href).searchParams.get("h") || "";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "highlight-clear";
+    b.title = "Bỏ tô vàng từ khoá tìm kiếm";
+    b.innerHTML = 'Đang tô: <mark></mark> <span aria-hidden="true">✕</span> Bỏ tô';
+    b.querySelector("mark").textContent = term;
+    b.addEventListener("click", clearHighlight);
+    document.body.appendChild(b);
+  }
+
+  var input = document.querySelector(".md-search__input");
+  if (input) {
+    input.addEventListener("input", function () { if (!input.value.trim()) clearHighlight(); });
+  }
+  var reset = document.querySelector('.md-search__form button[type="reset"]');
+  if (reset) reset.addEventListener("click", clearHighlight);
+
+  // Material tô sau khi trang tải xong: đợi một nhịp rồi mới thêm nút
+  if (document.readyState === "complete") setTimeout(addChip, 300);
+  else window.addEventListener("load", function () { setTimeout(addChip, 300); });
+})();
